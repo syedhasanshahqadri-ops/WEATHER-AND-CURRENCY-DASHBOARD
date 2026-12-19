@@ -1,4 +1,4 @@
-here/* ================= SkyRate : map.js =================
+/* ================= SkyRate : map.js =================
    Navigate screen. Leaflet map, OSRM routing, live GPS position and speed,
    traffic (estimate, or live with an optional TomTom key), spoken guidance in
    English or Urdu, and voice commands. Plain JavaScript, no build step.
