@@ -1,4 +1,4 @@
-const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+hereconst $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get:(k,d)=>{try{const v=localStorage.getItem('sr-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem('sr-'+k,JSON.stringify(v))}catch(e){}}};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 
@@ -15,7 +15,7 @@ $('#theme').onclick=()=>{const t=isDark()?'light':'dark';R0.dataset.theme=t;stor
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',paintTheme);
 
 /* ---------- Views: Weather and Currency are separate screens ---------- */
-const VIEWS=['weather','currency','namaz','counter'],TITLES={weather:'Weather',currency:'Currency',namaz:'Namaz times',counter:'Counter'};
+const VIEWS=['weather','currency','namaz','counter','map'],TITLES={weather:'Weather',currency:'Currency',namaz:'Namaz times',counter:'Counter',map:'Navigate'};
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'weather';
   VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
@@ -23,6 +23,7 @@ function route(){
   $$('[data-t]').forEach(a=>{const on=a.dataset.t===v;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   document.title=TITLES[v]+' | SkyRate';
   if(v==='namaz')startNamaz();
+  if(window.NavMap){v==='map'?NavMap.show():NavMap.hide()}
   scrollTo(0,0);
 }
 addEventListener('hashchange',route);
