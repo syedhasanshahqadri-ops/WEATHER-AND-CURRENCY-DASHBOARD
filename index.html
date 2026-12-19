@@ -187,13 +187,12 @@
 <div class="rh"><h2>Navigation settings</h2><button class="pill" id="mhelp" type="button">Voice commands</button></div>
 <div class="sws">
 <label class="sw"><span>Voice guidance<small class="mu">Speaks every turn, rerouting and arrival.</small></span><input type="checkbox" id="mvg"><i></i></label>
-<label class="sw"><span>Show traffic layer<small class="mu">Live traffic colors on the map. Needs the free key below.</small></span><input type="checkbox" id="mtf"><i></i></label>
+<label class="sw"><span>Show traffic layer<small class="mu">Live traffic colors on the map.</small></span><input type="checkbox" id="mtf"><i></i></label>
 <label class="sw"><span>Satellite view<small class="mu">Switch the map to satellite imagery.</small></span><input type="checkbox" id="msv"><i></i></label>
 </div>
 <div class="fld" style="margin-top:14px"><label for="mvl">Voice language</label><select id="mvl"><option value="en">English</option><option value="ur">Urdu (اردو)</option></select></div>
 <div class="fld"><label for="mun">Distance and speed units</label><select id="mun"><option value="km">Kilometers and km/h</option><option value="mi">Miles and mph</option></select></div>
-<div class="fld"><label for="mkey">Live traffic key (optional)</label><input id="mkey" type="text" placeholder="Paste a free TomTom API key" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-<p class="mu sm">Without a key, arrival times use a typical-traffic estimate for the time of day. With a free TomTom key the map shows live traffic colors and the arrival time uses live traffic. Keep the key limited to this website in your TomTom account.</p>
+<p class="mu sm">Arrival times use live traffic when it is available. If it is not, the app falls back to a typical-traffic estimate for the time of day.</p>
 <button class="kb" id="mtest" type="button" style="margin-top:14px">Test voice</button>
 </section>
 
