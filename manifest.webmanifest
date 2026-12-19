@@ -1,8 +1,8 @@
-{
+here{
   "id": "./",
-  "name": "SkyRate – Weather, Namaz & Currency",
+  "name": "SkyRate – Weather, Navigate, Namaz & Currency",
   "short_name": "SkyRate",
-  "description": "Live weather, namaz times with a Qibla compass, a tasbih counter for wazaif, and live currency exchange rates.",
+  "description": "Live weather, turn-by-turn navigation with voice guidance, namaz times with a Qibla compass, a tasbih counter for wazaif, and live currency exchange rates.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,6 +11,7 @@
   "theme_color": "#2F80ED",
   "categories": [
     "weather",
+    "navigation",
     "finance",
     "utilities",
     "lifestyle"
@@ -39,6 +40,16 @@
     {
       "name": "Weather",
       "url": "./#weather",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Navigate",
+      "url": "./#map",
       "icons": [
         {
           "src": "icons/icon-192.png",
