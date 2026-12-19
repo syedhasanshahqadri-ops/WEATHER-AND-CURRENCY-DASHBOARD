@@ -18,11 +18,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const hav=(a,b)=>{const dl=(b[0]-a[0])*D2R,dn=(b[1]-a[1])*D2R,h=Math.sin(dl/2)**2+Math.cos(a[0]*D2R)*Math.cos(b[0]*D2R)*Math.sin(dn/2)**2;return 2*ER*Math.asin(Math.min(1,Math.sqrt(h)))};
 const bearing=(a,b)=>{const y=Math.sin((b[1]-a[1])*D2R)*Math.cos(b[0]*D2R),x=Math.cos(a[0]*D2R)*Math.sin(b[0]*D2R)-Math.sin(a[0]*D2R)*Math.cos(b[0]*D2R)*Math.cos((b[1]-a[1])*D2R);return (Math.atan2(y,x)/D2R+360)%360};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/* TomTom key for live traffic. It is visible to anyone who opens the page source, so limit it to this website in your TomTom account (my.tomtom.com/keys, Edit this key). */
+const TT_KEY='On7wgmwjwZyMOuuVVnL0Gc9AsFsKF2y9';
 const S={
   vg:store.get('mvg',true),vl:store.get('mvl','en'),un:store.get('mun','km'),
-  tf:store.get('mtf',false),sat:store.get('msat',false),mode:store.get('mmode','car'),key:store.get('mkey','')
+  tf:store.get('mtf',true),sat:store.get('msat',false),mode:store.get('mmode','car'),key:TT_KEY
 };
-const save=()=>{store.set('mvg',S.vg);store.set('mvl',S.vl);store.set('mun',S.un);store.set('mtf',S.tf);store.set('msat',S.sat);store.set('mmode',S.mode);store.set('mkey',S.key)};
+const save=()=>{store.set('mvg',S.vg);store.set('mvl',S.vl);store.set('mun',S.un);store.set('mtf',S.tf);store.set('msat',S.sat);store.set('mmode',S.mode)};
 
 /* ---------- Icons (no emojis) ---------- */
 const IC={
@@ -565,7 +567,7 @@ async function trafficFor(rs,a,b,mode){
   let live=null;
   if(mode==='car'&&S.key){
     live=await liveFactor(a,b,S.key);
-    if(live&&live.bad){say('The traffic key was not accepted. Showing estimated traffic.');live=null}
+    if(live&&live.bad){say('Live traffic is unavailable right now. Showing estimated traffic.');live=null}
   }
   const f=live||trafficEst(new Date());
   rs.forEach(r=>{r.tf={f:mode==='car'?f.f:1,live:!!(live&&mode==='car'),car:mode==='car'};r.eta=r.dur*r.tf.f});
@@ -661,7 +663,6 @@ function paintHud(){
   $('#mtrf').setAttribute('aria-pressed',String(S.tf));$('#msat').setAttribute('aria-pressed',String(S.sat));
   $('#mrec').hidden=!(N.on&&!followOn);
   $('#mvg').checked=S.vg;$('#mtf').checked=S.tf;$('#msv').checked=S.sat;$('#mvl').value=S.vl;$('#mun').value=S.un;
-  if($('#mkey')!==document.activeElement)$('#mkey').value=S.key;
   $$('#mmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   $('#mmic').classList.toggle('on',!!rec);$('#mtmic').classList.toggle('on',!!rec);
 }
@@ -682,7 +683,7 @@ function fillRoutes(){
     return`<button class="mro${i===sel?' on':''}" type="button" role="radio" aria-checked="${i===sel}" data-i="${i}"><span class="mrt"><b>${esc(fmtDur(r.eta))}</b><small>${esc(distTxt(r.len,S.un))}</small></span><span class="mrv">${i===0&&diff===0?'Fastest':diff>0?'+'+diff+' min':'Alternative'}${r.via?' &middot; via '+esc(r.via):''}</span>${chip(r.tf)}</button>`;
   }).join('');
   const R=routes[sel];
-  $('#mtnote').textContent=R.mode==='car'?(R.tf.live?'Live traffic is included.':'Traffic is a typical-hours estimate. Add a free key in settings for live traffic.'):'Traffic does not apply to this mode.';
+  $('#mtnote').textContent=R.mode==='car'?(R.tf.live?'Live traffic is included.':'Live traffic is not available right now, so this is a typical-hours estimate.'):'Traffic does not apply to this mode.';
   $('#mol').innerHTML=R.steps.map(s=>{const q=parts(s,'en');return`<li>${turnSvg(s,'mt3')}<span><b>${esc(q.v)}</b>${q.r?'<small>'+esc(q.r)+'</small>':''}</span><em>${s.type==='arrive'?'':esc(distTxt(s.dist,S.un))}</em></li>`}).join('');
   const g=start.gps;
   $('#mhint').textContent=g?'Live navigation starts from your current location. Long-press the map to drop a destination pin.':'Live navigation starts from your current location. Switch the start to Your location, or use Demo drive to preview this route.';
@@ -816,7 +817,7 @@ async function runCommand(c){
       if(!lastFix){speak(T.noloc,force);return}
       const n=await reverseName(lastFix.lat,lastFix.lon);
       speak(n&&n.road?T.road(n.road)+(n.area?' '+n.area+'.':''):T.noloc,force);return}
-    case'traffic_on':S.tf=true;save();if(!S.key)say('Add a free TomTom key in Navigation settings to see live traffic colors.');paintTraffic();paintHud();return;
+    case'traffic_on':S.tf=true;save();paintTraffic();paintHud();return;
     case'traffic_off':S.tf=false;save();paintTraffic();paintHud();return;
     case'traffic_say':{
       if(!R||!R.tf||!R.tf.car){speak(T.noroute2,force);return}
@@ -859,16 +860,10 @@ function wire(){
   $('#mrec').onclick=recenter;
   $('#mmic').onclick=listen;$('#mtmic').onclick=listen;
   $('#mvoice').onclick=()=>{S.vg=!S.vg;save();paintHud();if(S.vg)speak(reply('unmuted'));else{try{speechSynthesis.cancel()}catch(e){}}};
-  $('#mtrf').onclick=()=>{
-    if(!S.key&&!S.tf){say('Live traffic colors need a free TomTom key. Add it in Navigation settings.');return}
-    S.tf=!S.tf;save();paintTraffic();paintHud();
-  };
+  $('#mtrf').onclick=()=>{S.tf=!S.tf;save();paintTraffic();paintHud()};
   $('#msat').onclick=()=>{S.sat=!S.sat;save();paintBase();paintHud()};
   $('#mvg').onchange=e=>{S.vg=e.target.checked;save();paintHud()};
-  $('#mtf').onchange=e=>{
-    if(e.target.checked&&!S.key){e.target.checked=false;say('Live traffic colors need a free TomTom key. Paste it below first.');return}
-    S.tf=e.target.checked;save();paintTraffic();paintHud();
-  };
+  $('#mtf').onchange=e=>{S.tf=e.target.checked;save();paintTraffic();paintHud()};
   $('#msv').onchange=e=>{S.sat=e.target.checked;save();paintBase();paintHud()};
   $('#mvl').onchange=e=>{
     S.vl=e.target.value;save();
@@ -876,13 +871,6 @@ function wire(){
     else speak(S.vl==='ur'?'آواز والی رہنمائی اردو میں چالو ہے۔':'Voice guidance is set to English.');
   };
   $('#mun').onchange=e=>{S.un=e.target.value;save();fillRoutes();if(N.on)paintSpeed()};
-  $('#mkey').onchange=e=>{
-    S.key=e.target.value.trim();save();
-    if(!S.key){S.tf=false;save()}
-    paintTraffic();paintHud();
-    if(S.key)say('Traffic key saved. Turn on Show traffic layer.');
-    if(dest&&routes.length)plan();
-  };
   $('#mhelp').onclick=()=>$('#mhelpd').showModal();
   $('#mhelpx').onclick=()=>$('#mhelpd').close();
   $('#mtest').onclick=()=>{speak(effLang()==='ur'?'یہ آواز کی جانچ ہے۔ آگے سیدھا چلتے رہیں۔':'This is a voice test. In 500 meters, turn left onto Main Street.',{force:true})};
